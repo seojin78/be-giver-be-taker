@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // 과정 목록: 로그인 화면에서 비인증 조회 필요. 쓰기는 데모 시드(인증 사용자)만 허용.
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if signedIn(); // 운영 전환 시 관리자 클레임으로 제한할 것
+    }
+
+    // 세션: 인증 사용자 조회, 쓰기는 시드용으로만 허용.
+    match /sessions/{sessionId} {
+      allow read: if signedIn();
+      allow write: if signedIn(); // 운영 전환 시 관리자 클레임으로 제한할 것
+    }
+
+    // 사용자 프로필: 같은 과정 동료 탐색을 위해 인증 사용자 전체 조회 허용.
+    // 수정은 본인 문서만, 생성은 본인 또는 데모 시드 문서(isDemo=true)만 허용.
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && (request.auth.uid == userId || request.resource.data.isDemo == true);
+      allow update: if signedIn() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // 티타임: 생성은 제안자 본인, 상태 변경은 수신자 본인만 가능.
+    match /teatimes/{teatimeId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.fromUserId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if signedIn()
+        && resource.data.toUserId == request.auth.uid
+        && request.resource.data.fromUserId == resource.data.fromUserId
+        && request.resource.data.toUserId == resource.data.toUserId;
+      allow delete: if false;
+    }
+
+    // 인사이트: 본인 것만 생성/수정/삭제.
+    match /insights/{insightId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

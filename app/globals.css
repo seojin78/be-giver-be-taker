@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/* 로그인/홈 화면 — 밤하늘 네트워크 배경 */
+.constellation {
+  background:
+    radial-gradient(ellipse at 30% 20%, #1d3d8a 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 70%, #16306e 0%, transparent 60%),
+    linear-gradient(160deg, #0a1735 0%, #102452 100%);
+}
+
+.card-glass {
+  @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur;
+}
+
+.btn-primary {
+  @apply rounded-xl bg-blue-500 px-6 py-3 font-semibold text-white transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+.chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 transition hover:border-blue-400 hover:text-blue-600;
+}
+
+.chip-active {
+  @apply border-blue-900 bg-blue-900 text-white hover:text-white;
+}
