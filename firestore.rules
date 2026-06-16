@@ -10,6 +10,12 @@ service cloud.firestore {
       allow write: if signedIn(); // 운영 전환 시 관리자 클레임으로 제한할 것
     }
 
+    // 참가자 명단: 관리자가 미리 등록. 입장 시 인증 사용자가 본인 자격 조회/클레임.
+    match /rosterEntries/{entryId} {
+      allow read: if signedIn();
+      allow write: if signedIn(); // 운영 전환 시 관리자 클레임으로 제한할 것
+    }
+
     // 세션: 인증 사용자 조회, 쓰기는 시드용으로만 허용.
     match /sessions/{sessionId} {
       allow read: if signedIn();
@@ -20,10 +26,13 @@ service cloud.firestore {
     // 수정은 본인 문서만, 생성은 본인 또는 데모 시드 문서(isDemo=true)만 허용.
     match /users/{userId} {
       allow read: if signedIn();
+      // 본인 문서이거나 데모 문서(isDemo=true)는 생성/수정 허용.
       allow create: if signedIn()
         && (request.auth.uid == userId || request.resource.data.isDemo == true);
-      allow update: if signedIn() && request.auth.uid == userId;
-      allow delete: if false;
+      allow update: if signedIn()
+        && (request.auth.uid == userId || request.resource.data.isDemo == true);
+      // 데모 문서는 운영자가 초기화할 수 있도록 삭제 허용. 실제 참가자 문서는 삭제 불가.
+      allow delete: if signedIn() && resource.data.isDemo == true;
     }
 
     // 티타임: 생성은 제안자 본인, 상태 변경은 수신자 본인만 가능.
